@@ -34,6 +34,14 @@
       margin: 30px auto;
       padding: 0 18px;
     }
+    .banner-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      display: block;
+    }
     .btn {
       background: linear-gradient(135deg, #e5b84b, #c59228);
       color: #1b0b2e;
@@ -56,6 +64,14 @@
       border: 1px solid rgba(229, 184, 75, 0.3);
       border-radius: 12px;
       padding: 20px;
+    }
+    .card-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: block;
     }
     .card h3 {
       color: #e5b84b;
@@ -83,8 +99,11 @@
   </header>
 
   <div class="container">
+    <img src="banner.jpg" alt="Luxury Deals Banner" class="banner-img" />
+
     <div class="grid">
       <div class="card">
+        <img src="product-1.jpg" alt="Fine Jewelry and Watches" class="card-img" />
         <h3>Fine Jewelry &amp; Watches</h3>
         <p>Verified luxury timepieces and bespoke jewelry collections available for Pi holders.</p>
       </div>
