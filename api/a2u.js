@@ -8,30 +8,39 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "PI_TESTNET_API_KEY is missing in Vercel" });
   }
 
-  const { uid, recipient, amount = "0.01", memo = "Testnet A2U" } = req.body || {};
+  const { uid, recipient, amount = "0.01", memo = "Luxury Deals A2U Test" } = req.body || {};
 
   if (!uid || !String(uid).trim()) {
     return res.status(400).json({
-      error: "Pi user uid is required (do not put a G... wallet address as uid)"
+      error: "Pi user uid is required (do not put a G... wallet address as uid)",
     });
   }
 
   const cleanUid = String(uid).trim();
-  const cleanAmount = String(amount).trim();
+  const numericAmount = Number(amount);
 
-  const paymentPayload = {
-    amount: cleanAmount,
-    memo: String(memo),
-    metadata: { env: "staging-a2u" },
-    uid: cleanUid,
+  if (Number.isNaN(numericAmount) || numericAmount <= 0) {
+    return res.status(400).json({ error: "Valid positive amount is required" });
+  }
+
+  const paymentBody = {
+    payment: {
+      amount: numericAmount,
+      memo: String(memo).trim() || "Luxury Deals A2U Test",
+      metadata: {
+        app: "luxury-deals-app",
+        env: "testnet-a2u",
+      },
+      uid: cleanUid,
+    },
   };
 
   if (recipient && String(recipient).trim().startsWith("G")) {
-    paymentPayload.recipient = String(recipient).trim();
+    paymentBody.payment.metadata.recipientWallet = String(recipient).trim();
   }
 
   const headers = {
-    "Authorization": `Key ${apiKey}`,
+    Authorization: `Key ${apiKey}`,
     "Content-Type": "application/json",
   };
 
@@ -39,10 +48,10 @@ export default async function handler(req, res) {
     const createRes = await fetch("https://api.minepi.com/v2/payments", {
       method: "POST",
       headers,
-      body: JSON.stringify({ payment: paymentPayload }),
+      body: JSON.stringify(paymentBody),
     });
 
-    const createData = await createRes.json();
+    const createData = await createRes.json().catch(() => ({}));
     if (!createRes.ok) {
       return res.status(createRes.status).json({
         step: "create",
@@ -69,7 +78,7 @@ export default async function handler(req, res) {
       }
     );
 
-    const completeData = await completeRes.json();
+    const completeData = await completeRes.json().catch(() => ({}));
     if (!completeRes.ok) {
       return res.status(completeRes.status).json({
         step: "complete",
@@ -81,7 +90,6 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       uid: cleanUid,
-      recipient: paymentPayload.recipient || null,
       paymentId,
       result: completeData,
     });
