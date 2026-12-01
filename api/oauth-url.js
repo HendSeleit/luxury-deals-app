@@ -23,7 +23,7 @@ export default function handler(req, res) {
         response_type: "token",
         client_id: clientId,
         redirect_uri: redirectUri,
-        scope: "username payments",
+        scope: "username",
         state
     });
 
