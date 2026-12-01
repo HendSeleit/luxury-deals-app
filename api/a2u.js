@@ -8,9 +8,26 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "PI_TESTNET_API_KEY is missing in Vercel" });
   }
 
-  const { recipient, amount = "0.01", memo = "Testnet A2U" } = req.body || {};
-  if (!recipient || !recipient.startsWith("G")) {
-    return res.status(400).json({ error: "Valid recipient wallet address (G...) is required" });
+  const { uid, recipient, amount = "0.01", memo = "Testnet A2U" } = req.body || {};
+
+  if (!uid || !String(uid).trim()) {
+    return res.status(400).json({
+      error: "Pi user uid is required (do not put a G... wallet address as uid)"
+    });
+  }
+
+  const cleanUid = String(uid).trim();
+  const cleanAmount = String(amount).trim();
+
+  const paymentPayload = {
+    amount: cleanAmount,
+    memo: String(memo),
+    metadata: { env: "staging-a2u" },
+    uid: cleanUid,
+  };
+
+  if (recipient && String(recipient).trim().startsWith("G")) {
+    paymentPayload.recipient = String(recipient).trim();
   }
 
   const headers = {
@@ -22,35 +39,52 @@ export default async function handler(req, res) {
     const createRes = await fetch("https://api.minepi.com/v2/payments", {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        payment: {
-          amount: String(amount),
-          memo,
-          metadata: { env: "staging-a2u" },
-          uid: recipient,
-          recipient,
-        },
-      }),
+      body: JSON.stringify({ payment: paymentPayload }),
     });
 
     const createData = await createRes.json();
     if (!createRes.ok) {
-      return res.status(createRes.status).json({ step: "create", details: createData });
+      return res.status(createRes.status).json({
+        step: "create",
+        sentUid: cleanUid,
+        details: createData,
+      });
     }
 
     const paymentId = createData?.identifier;
-    const completeRes = await fetch(`https://api.minepi.com/v2/payments/${paymentId}/complete`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ txid: createData?.transaction?.txid || "" }),
-    });
+    if (!paymentId) {
+      return res.status(500).json({
+        step: "create",
+        error: "Missing payment identifier from Pi API",
+        details: createData,
+      });
+    }
+
+    const completeRes = await fetch(
+      `https://api.minepi.com/v2/payments/${paymentId}/complete`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ txid: createData?.transaction?.txid || "" }),
+      }
+    );
 
     const completeData = await completeRes.json();
     if (!completeRes.ok) {
-      return res.status(completeRes.status).json({ step: "complete", paymentId, details: completeData });
+      return res.status(completeRes.status).json({
+        step: "complete",
+        paymentId,
+        details: completeData,
+      });
     }
 
-    return res.status(200).json({ success: true, recipient, paymentId, result: completeData });
+    return res.status(200).json({
+      success: true,
+      uid: cleanUid,
+      recipient: paymentPayload.recipient || null,
+      paymentId,
+      result: completeData,
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
