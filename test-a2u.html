@@ -20,9 +20,9 @@
   <div class="badge" id="counter">المعاملات الناجحة: 0 / 5</div>
 
   <button type="button" class="secondary" onclick="loginWithPi()">جلب User UID عبر تسجيل الدخول بـ Pi</button>
-  <small>معرف المستخدم (UID) مختلف عن عنوان المحفظة الذي يبدأ بحرف G.</small>
+  <small>إذا علّق زر الجلب، الصقي الـ UID مباشرة في الخانة بالأسفل واضغطي إرسال.</small>
 
-  <input id="uid" type="text" placeholder="اكتبي معرف المستخدم هنا (Pi User UID)" />
+  <input id="uid" type="text" placeholder="الصقي أو اكتبي معرف المستخدم هنا (Pi User UID)" />
   <input id="wallet" type="text" placeholder="عنوان المحفظة المستلمة اختياري (G...)" />
   <input id="amount" type="text" value="0.01" placeholder="المبلغ (مثلاً 0.01)" />
   <input id="memo" type="text" value="Luxury Deals A2U Test" placeholder="ملاحظة المعاملة (Memo)" />
@@ -32,25 +32,48 @@
 
   <script>
     let successCount = 0;
+    let sdkInitialized = false;
 
-    if (window.Pi) {
-      window.Pi.init({ version: "2.0", sandbox: true });
+    function ensurePiInit() {
+      if (window.Pi && !sdkInitialized) {
+        window.Pi.init({ version: "2.0", sandbox: true });
+        sdkInitialized = true;
+      }
     }
+
+    window.addEventListener("DOMContentLoaded", ensurePiInit);
 
     function updateCounter() {
       document.getElementById("counter").textContent = `المعاملات الناجحة: ${successCount} / 5`;
     }
 
+    function withTimeout(promise, ms = 8000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("انتهت مهلة الانتظار من Pi SDK (لم يرد خلال 8 ثوانٍ). اكتبي الـ UID يدوياً في الخانة.")), ms)
+        )
+      ]);
+    }
+
     async function loginWithPi() {
       const output = document.getElementById("output");
+      ensurePiInit();
+
       if (!window.Pi) {
-        output.textContent = "افتحي الصفحة داخل متصفح Pi (Pi Browser) أو اكتبي الـ UID يدوياً.";
+        output.textContent = "window.Pi غير متاح في هذا المتصفح؛ الصقي الـ UID يدوياً في خانة الإدخال.";
         return;
       }
 
       try {
         output.textContent = "جاري تسجيل الدخول عبر Pi...";
-        const auth = await window.Pi.authenticate(["username", "payments"], () => {});
+        const auth = await withTimeout(
+          window.Pi.authenticate(["username", "payments"], (incompletePayment) => {
+            console.log("Incomplete payment:", incompletePayment);
+          }),
+          8000
+        );
+
         if (auth && auth.user && auth.user.uid) {
           document.getElementById("uid").value = auth.user.uid;
           output.textContent = JSON.stringify({
@@ -58,10 +81,10 @@
             uid: auth.user.uid
           }, null, 2);
         } else {
-          output.textContent = "لم يتم استلام uid من Pi.";
+          output.textContent = "لم يتم استلام uid من Pi. الصقي الـ UID يدوياً في الخانة.";
         }
       } catch (err) {
-        output.textContent = "خطأ في تسجيل الدخول بـ Pi: " + err.message;
+        output.textContent = "تنبيه: " + (err && err.message ? err.message : String(err));
       }
     }
 
