@@ -571,7 +571,9 @@
             }
             const { authorizeUrl, state } = await res.json();
 
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(authorizeUrl)}`;
+            const piDeepLink = authorizeUrl.replace(/^https?:\/\//i, "pi://");
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(piDeepLink)}`;
+
             const qrImg = document.getElementById("piQrImage");
             const authLink = document.getElementById("openPiAuthorizeLink");
 
