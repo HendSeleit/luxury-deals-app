@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luxury Deals Store</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1b0b2e;
+      color: #f8f4ec;
+      text-align: center;
+    }
+    header {
+      padding: 36px 20px 24px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    h1 {
+      color: #e5b84b;
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+    p.subtitle {
+      color: #d8cfe2;
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: 15px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #e5b84b, #c59228);
+      color: #1b0b2e;
+      border: none;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(229, 184, 75, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 {
+      color: #e5b84b;
+      margin-top: 0;
+    }
+    footer {
+      margin-top: 48px;
+      padding: 20px;
+      font-size: 13px;
+      color: #b8adc7;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    footer a {
+      color: #e5b84b;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Luxury Deals Store</h1>
+    <p class="subtitle">Curated luxury items, fine jewelry, fashion, watches &amp; exclusive offers powered by Pi Network.</p>
+    <button class="btn" id="loginBtn" onclick="loginWithPi()">Connect with Pi</button>
+    <div id="status" style="margin-top: 12px; font-size: 14px; color: #e5b84b;"></div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h3>Fine Jewelry &amp; Watches</h3>
+        <p>Verified luxury timepieces and bespoke jewelry collections available for Pi holders.</p>
+      </div>
+      <div class="card">
+        <h3>Designer Fashion &amp; Bags</h3>
+        <p>Curated apparel, handbags, and accessories crafted with authentic materials.</p>
+      </div>
+      <div class="card">
+        <h3>Exclusive High-Value Deals</h3>
+        <p>Special seasonal offers and limited-edition collectibles inside the Pi ecosystem.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Luxury Deals Store &bull; <a href="legal.html">Privacy Policy &amp; Terms of Service</a></p>
+  </footer>
+
+  <script>
+    const Pi = window.Pi;
+    if (Pi) {
+      Pi.init({ version: "2.0", sandbox: false });
+    }
+    async function loginWithPi() {
+      const statusEl = document.getElementById("status");
+      if (!Pi) {
+        statusEl.textContent = "Please open this app inside Pi Browser.";
+        return;
+      }
+      try {
+        statusEl.textContent = "Authenticating with Pi...";
+        const auth = await Pi.authenticate(['username', 'payments'], function(payment) {});
+        statusEl.textContent = "Welcome, @" + auth.user.username;
+      } catch (err) {
+        statusEl.textContent = "Authentication cancelled or unavailable.";
+      }
+    }
+  </script>
+</body>
+</html>
