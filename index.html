@@ -100,6 +100,25 @@
       padding: 16px;
       text-align: left;
     }
+    .secret-box {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+    }
+    .secret-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(229, 184, 75, 0.4);
+      background: #11061e;
+      color: #f8f4ec;
+      font-size: 13px;
+    }
     .pay-counter {
       color: #e5b84b;
       font-weight: bold;
@@ -164,6 +183,13 @@
       </div>
     </div>
 
+    <div class="secret-box">
+      <strong style="color:#e5b84b;">Direct Secret-Key Testnet Transaction</strong>
+      <input id="destAddress" type="text" placeholder="Destination Wallet Address (G...)" />
+      <input id="txAmount" type="text" value="0.01" placeholder="Amount (e.g. 0.01)" />
+      <button class="pay-btn" type="button" onclick="sendWithSecretKey()">Send Testnet Tx (Secret Key)</button>
+    </div>
+
     <div class="pay-panel">
       <div class="pay-counter" id="payCounter">Completed Test Payments: 0 / 5</div>
       <pre class="pay-log" id="payLog">Ready for Pi Testnet payments.</pre>
@@ -194,6 +220,36 @@
       const counterEl = document.getElementById("payCounter");
       if (counterEl) {
         counterEl.textContent = `Completed Test Payments: ${completedPayments} / 5`;
+      }
+    }
+
+    async function sendWithSecretKey() {
+      const destination = document.getElementById("destAddress").value.trim();
+      const amount = document.getElementById("txAmount").value.trim() || "0.01";
+
+      if (!destination) {
+        updatePayLog("Please enter a destination wallet address starting with G...");
+        return;
+      }
+
+      try {
+        updatePayLog({ status: "signing_and_submitting", destination, amount });
+        const res = await fetch("/api/sign-and-complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            destination,
+            amount,
+            memo: "Luxury Deals Testnet Tx",
+          }),
+        });
+        const data = await res.json();
+        updatePayLog(data);
+        if (res.ok && data.success) {
+          incrementPayCounter();
+        }
+      } catch (err) {
+        updatePayLog({ error: err?.message || String(err) });
       }
     }
 
