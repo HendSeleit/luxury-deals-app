@@ -1,0 +1,9 @@
+{
+  "name": "luxury-deals-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "stellar-sdk": "^12.0.0"
+  }
+}
