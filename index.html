@@ -204,7 +204,7 @@
 
     <div class="status-bar">
         <span id="piUserStatus" class="user-badge">Pi Wallet: Not Connected</span>
-        <button id="connectPiBtn" class="connect-btn" onclick="connectPiWallet()">Connect Pi</button>
+        <button id="connectPiBtn" class="connect-btn" onclick="connectPiWallet(false)">Connect Pi</button>
     </div>
 
     <main class="showcase">
@@ -255,24 +255,54 @@
     </footer>
 
     <script>
-        // غيّر sandbox إلى false عند النشر الفعلي على Mainnet
         Pi.init({ version: "2.0", sandbox: false });
 
         let authenticatedUser = null;
+        let isAuthenticating = false;
 
-        async function connectPiWallet() {
+        function updateWalletUI(user) {
+            const statusEl = document.getElementById("piUserStatus");
+            const btnEl = document.getElementById("connectPiBtn");
+
+            if (user && user.username) {
+                statusEl.textContent = `Connected: @${user.username}`;
+                btnEl.textContent = "Connected";
+            } else {
+                statusEl.textContent = "Pi Wallet: Not Connected";
+                btnEl.textContent = "Connect Pi";
+            }
+        }
+
+        async function connectPiWallet(silent = false) {
+            if (isAuthenticating || authenticatedUser) return authenticatedUser;
+            isAuthenticating = true;
+
+            const btnEl = document.getElementById("connectPiBtn");
+            if (btnEl) btnEl.textContent = "Connecting...";
+
             try {
                 const scopes = ["username", "payments"];
                 const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
                 authenticatedUser = auth.user;
-                document.getElementById("piUserStatus").textContent =
-                    `Connected: @${authenticatedUser.username}`;
-                document.getElementById("connectPiBtn").textContent = "Connected";
+                updateWalletUI(authenticatedUser);
+                return authenticatedUser;
             } catch (err) {
                 console.error("Pi Auth Error:", err);
-                alert("Please open this app inside Pi Browser to connect your wallet.");
+                updateWalletUI(null);
+                if (!silent) {
+                    alert("Please open this app inside Pi Browser to connect your wallet.");
+                }
+                return null;
+            } finally {
+                isAuthenticating = false;
             }
         }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if (window.Pi) {
+                connectPiWallet(true);
+            }
+        });
 
         function onIncompletePaymentFound(payment) {
             console.log("Incomplete payment found:", payment);
@@ -295,11 +325,10 @@
 
             try {
                 if (!authenticatedUser) {
-                    const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-                    authenticatedUser = auth.user;
-                    document.getElementById("piUserStatus").textContent =
-                        `Connected: @${authenticatedUser.username}`;
-                    document.getElementById("connectPiBtn").textContent = "Connected";
+                    const user = await connectPiWallet(false);
+                    if (!user) {
+                        throw new Error("User not authenticated");
+                    }
                 }
 
                 await Pi.createPayment(
