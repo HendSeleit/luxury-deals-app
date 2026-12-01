@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار زر الدفع U2A - التست نت</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 520px; margin: 40px auto; padding: 20px; background: #f9f9fb; }
+    .badge { background: #ede9fe; color: #5b21b6; padding: 10px 14px; border-radius: 8px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
+    button { background: #6b21a8; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button.secondary { background: #374151; }
+    pre { background: #1e1e2e; color: #a6e3a1; padding: 12px; border-radius: 8px; overflow-x: auto; direction: ltr; }
+  </style>
+</head>
+<body>
+  <h2>زر دفع تفاعلي U2A (Testnet)</h2>
+  <div class="badge" id="counter">المعاملات الناجحة: 0 / 5</div>
+
+  <button type="button" class="secondary" onclick="authPi()">1. تسجيل الدخول بـ Pi</button>
+  <input id="amount" type="text" value="0.01" placeholder="المبلغ (مثلاً 0.01)" />
+  <input id="memo" type="text" value="Luxury Deals Testnet Payment" placeholder="وصف المعاملة (Memo)" />
+  <button type="button" onclick="payNow()">2. ادفع الآن (فتح نافذة Pi)</button>
+
+  <pre id="output">النتيجة ستظهر هنا...</pre>
+
+  <script>
+    let completedCount = 0;
+    let currentAuth = null;
+
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `المعاملات الناجحة: ${completedCount} / 5`;
+    }
+
+    function logOutput(obj) {
+      document.getElementById("output").textContent =
+        typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    async function authPi() {
+      if (!window.Pi) {
+        logOutput("window.Pi غير متاح؛ افتحي الصفحة من داخل بيئة Sandbox أو Pi Browser.");
+        return;
+      }
+
+      try {
+        logOutput("جاري تسجيل الدخول بـ Pi...");
+        const auth = await window.Pi.authenticate(["username", "payments"], (incompletePayment) => {
+          logOutput({ incompletePaymentFound: incompletePayment });
+        });
+        currentAuth = auth;
+        logOutput({
+          authenticated: true,
+          username: auth?.user?.username,
+          uid: auth?.user?.uid,
+        });
+      } catch (err) {
+        logOutput({ authError: err?.message || String(err) });
+      }
+    }
+
+    async function payNow() {
+      if (!window.Pi) {
+        logOutput("window.Pi غير متاح في هذه الصفحة.");
+        return;
+      }
+
+      if (!currentAuth) {
+        await authPi();
+      }
+
+      const amount = Number(document.getElementById("amount").value.trim() || "0.01");
+      const memo = document.getElementById("memo").value.trim() || "Luxury Deals Testnet Payment";
+
+      if (Number.isNaN(amount) || amount <= 0) {
+        logOutput("أدخلي مبلغاً صحيحاً أكبر من صفر.");
+        return;
+      }
+
+      try {
+        logOutput("جاري إنشاء طلب الدفع...");
+        window.Pi.createPayment(
+          {
+            amount,
+            memo,
+            metadata: { app: "luxury-deals-store", env: "testnet" },
+          },
+          {
+            onReadyForServerApproval: async (paymentId) => {
+              logOutput({ step: "approving", paymentId });
+              const res = await fetch("/api/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId }),
+              });
+              const data = await res.json();
+              logOutput({ step: "approved", data });
+            },
+            onReadyForServerCompletion: async (paymentId, txid) => {
+              logOutput({ step: "completing", paymentId, txid });
+              const res = await fetch("/api/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid }),
+              });
+              const data = await res.json();
+              logOutput({ step: "completed", data });
+
+              if (res.ok) {
+                completedCount++;
+                updateCounter();
+              }
+            },
+            onCancel: (paymentId) => {
+              logOutput({ status: "cancelled", paymentId });
+            },
+            onError: (error, payment) => {
+              logOutput({
+                status: "error",
+                error: error?.message || String(error),
+                payment,
+              });
+            },
+          }
+        );
+      } catch (err) {
+        logOutput({ createPaymentError: err?.message || String(err) });
+      }
+    }
+  </script>
+</body>
+</html>
