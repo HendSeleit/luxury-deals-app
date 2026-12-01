@@ -239,13 +239,6 @@
             text-align: center;
         }
 
-        .qr-content p {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
-
         .qr-frame {
             background: #ffffff;
             padding: 12px;
@@ -258,6 +251,15 @@
             width: 200px;
             height: 200px;
             display: block;
+        }
+
+        .qr-steps {
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            padding-left: 20px;
+            margin-bottom: 16px;
         }
 
         .open-pi-browser-btn {
@@ -446,26 +448,28 @@
         </article>
     </main>
 
-    <!-- نافذة QR Code للدخول عبر Pi Browser -->
     <div id="qrLoginModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'qrLoginModal')">
         <div class="modal-box">
             <div class="modal-header">
-                <h2>Sign in with Pi Browser</h2>
+                <h2>Sign in with Pi</h2>
                 <button class="close-modal-btn" onclick="closeModal('qrLoginModal')">&times;</button>
             </div>
             <div class="qr-content">
-                <p>Scan this QR code with your phone camera or open directly in <strong>Pi Browser</strong> to authorize your Pi account.</p>
                 <div class="qr-frame">
-                    <img id="piQrImage" alt="Pi Browser QR Code">
+                    <img id="piQrImage" alt="Sign in with Pi QR Code">
                 </div>
-                <a id="openPiDeepLink" class="open-pi-browser-btn" href="#">
-                    Open in Pi Browser
+                <ol class="qr-steps">
+                    <li>Open your phone's camera app</li>
+                    <li>Point it at the QR code and tap the link that appears</li>
+                    <li>Tap Allow in the Pi Browser app</li>
+                </ol>
+                <a id="openPiAuthorizeLink" class="open-pi-browser-btn" href="#" target="_blank" rel="noopener noreferrer">
+                    Continue to Pi Sign-in
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- نافذة السلة -->
     <div id="cartModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'cartModal')">
         <div class="modal-box">
             <div class="modal-header">
@@ -540,11 +544,11 @@
             }
         }
 
-        function startPollingSession(sessionId) {
+        function startPollingOAuthState(state) {
             stopPollingSession();
             pollTimer = setInterval(async () => {
                 try {
-                    const res = await fetch(`/api/session-status?sessionId=${encodeURIComponent(sessionId)}`);
+                    const res = await fetch(`/api/session-status?state=${encodeURIComponent(state)}`);
                     if (!res.ok) return;
                     const data = await res.json();
                     if (data.authenticated && data.user && data.user.username) {
@@ -555,55 +559,28 @@
                         closeModal("qrLoginModal");
                     }
                 } catch (err) {
-                    console.warn("Session poll warning:", err);
+                    console.warn("OAuth poll warning:", err);
                 }
             }, 2000);
         }
 
-        async function showPiQrModal() {
-            let sessionId = "";
-            try {
-                const initRes = await fetch("/api/session-init", { method: "POST" });
-                if (initRes.ok) {
-                    const initData = await initRes.json();
-                    sessionId = initData.sessionId || "";
-                }
-            } catch (e) {
-                console.warn("Session init fallback:", e);
+        async function openPiOAuthQrModal() {
+            const res = await fetch("/api/oauth-url");
+            if (!res.ok) {
+                throw new Error("Could not generate Pi OAuth authorize URL");
             }
+            const { authorizeUrl, state } = await res.json();
 
-            const urlObj = new URL(window.location.href);
-            if (sessionId) {
-                urlObj.searchParams.set("loginSession", sessionId);
-            }
-
-            const fullTarget = `${urlObj.host}${urlObj.pathname}${urlObj.search}`;
-            const piSchemeUrl = `pi://${fullTarget}`;
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(piSchemeUrl)}`;
-
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(authorizeUrl)}`;
             const qrImg = document.getElementById("piQrImage");
-            const deepLink = document.getElementById("openPiDeepLink");
+            const authLink = document.getElementById("openPiAuthorizeLink");
+
             if (qrImg) qrImg.src = qrApiUrl;
-            if (deepLink) deepLink.href = piSchemeUrl;
+            if (authLink) authLink.href = authorizeUrl;
 
             openModal("qrLoginModal");
-            if (sessionId) {
-                startPollingSession(sessionId);
-            }
-        }
-
-        async function verifyTokenWithBackend(accessToken, sessionId = "") {
-            try {
-                const res = await fetch("/api/signin", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ accessToken, sessionId })
-                });
-                if (!res.ok) return null;
-                return await res.json();
-            } catch (e) {
-                console.warn("Backend verification skipped or unavailable:", e);
-                return null;
+            if (state) {
+                startPollingOAuthState(state);
             }
         }
 
@@ -611,7 +588,11 @@
             if (isAuthenticating) return authenticatedUser;
 
             if (!isInsidePiBrowser()) {
-                await showPiQrModal();
+                try {
+                    await openPiOAuthQrModal();
+                } catch (err) {
+                    console.error("OAuth QR error:", err);
+                }
                 return null;
             }
 
@@ -626,15 +607,18 @@
                     throw new Error("Pi SDK not available");
                 }
 
-                const scopes = ["username", "payments"];
-                const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+                const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
                 authenticatedUser = auth.user;
 
                 const params = new URLSearchParams(window.location.search);
-                const loginSession = params.get("loginSession") || "";
+                const state = params.get("state") || "";
 
                 if (auth.accessToken) {
-                    await verifyTokenWithBackend(auth.accessToken, loginSession);
+                    await fetch("/api/oauth-callback", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ accessToken: auth.accessToken, state })
+                    }).catch(() => {});
                 }
 
                 if (labelEl && authenticatedUser) {
@@ -645,7 +629,7 @@
             } catch (err) {
                 console.error("Pi Auth Error:", err);
                 if (labelEl) labelEl.textContent = prevText;
-                await showPiQrModal();
+                await openPiOAuthQrModal();
                 return null;
             } finally {
                 isAuthenticating = false;
