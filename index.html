@@ -496,6 +496,7 @@
         let authenticatedUser = null;
         let isAuthenticating = false;
         let cart = [];
+        let pollTimer = null;
 
         function isInsidePiBrowser() {
             return /PiBrowser/i.test(navigator.userAgent);
@@ -513,6 +514,13 @@
             return false;
         }
 
+        function stopPollingSession() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+        }
+
         function openModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.add("open");
@@ -521,6 +529,9 @@
         function closeModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.remove("open");
+            if (id === "qrLoginModal") {
+                stopPollingSession();
+            }
         }
 
         function closeModalOnBackdrop(event, id) {
@@ -529,24 +540,64 @@
             }
         }
 
-        function showPiQrModal() {
-            const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
-            const piSchemeUrl = `pi://${cleanUrl}`;
+        function startPollingSession(sessionId) {
+            stopPollingSession();
+            pollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/session-status?sessionId=${encodeURIComponent(sessionId)}`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.authenticated && data.user && data.user.username) {
+                        authenticatedUser = data.user;
+                        const labelEl = document.getElementById("piAuthLabel");
+                        if (labelEl) labelEl.textContent = `@${data.user.username}`;
+                        stopPollingSession();
+                        closeModal("qrLoginModal");
+                    }
+                } catch (err) {
+                    console.warn("Session poll warning:", err);
+                }
+            }, 2000);
+        }
+
+        async function showPiQrModal() {
+            let sessionId = "";
+            try {
+                const initRes = await fetch("/api/session-init", { method: "POST" });
+                if (initRes.ok) {
+                    const initData = await initRes.json();
+                    sessionId = initData.sessionId || "";
+                }
+            } catch (e) {
+                console.warn("Session init fallback:", e);
+            }
+
+            const urlObj = new URL(window.location.href);
+            if (sessionId) {
+                urlObj.searchParams.set("loginSession", sessionId);
+            }
+
+            const fullTarget = `${urlObj.host}${urlObj.pathname}${urlObj.search}`;
+            const piSchemeUrl = `pi://${fullTarget}`;
             const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(piSchemeUrl)}`;
 
             const qrImg = document.getElementById("piQrImage");
             const deepLink = document.getElementById("openPiDeepLink");
             if (qrImg) qrImg.src = qrApiUrl;
             if (deepLink) deepLink.href = piSchemeUrl;
+
             openModal("qrLoginModal");
+            if (sessionId) {
+                startPollingSession(sessionId);
+            }
         }
 
-        async function verifyTokenWithBackend(accessToken) {
+        async function verifyTokenWithBackend(accessToken, sessionId = "") {
             try {
                 const res = await fetch("/api/signin", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ accessToken })
+                    body: JSON.stringify({ accessToken, sessionId })
                 });
                 if (!res.ok) return null;
                 return await res.json();
@@ -560,7 +611,7 @@
             if (isAuthenticating) return authenticatedUser;
 
             if (!isInsidePiBrowser()) {
-                showPiQrModal();
+                await showPiQrModal();
                 return null;
             }
 
@@ -579,8 +630,11 @@
                 const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
                 authenticatedUser = auth.user;
 
+                const params = new URLSearchParams(window.location.search);
+                const loginSession = params.get("loginSession") || "";
+
                 if (auth.accessToken) {
-                    await verifyTokenWithBackend(auth.accessToken);
+                    await verifyTokenWithBackend(auth.accessToken, loginSession);
                 }
 
                 if (labelEl && authenticatedUser) {
@@ -591,7 +645,7 @@
             } catch (err) {
                 console.error("Pi Auth Error:", err);
                 if (labelEl) labelEl.textContent = prevText;
-                showPiQrModal();
+                await showPiQrModal();
                 return null;
             } finally {
                 isAuthenticating = false;
