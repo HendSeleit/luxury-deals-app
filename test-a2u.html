@@ -6,7 +6,8 @@
   <title>اختبار معاملات A2U - التست نت</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; background: #f9f9fb; }
+    body { font-family: sans-serif; max-width: 520px; margin: 40px auto; padding: 20px; background: #f9f9fb; }
+    .badge { background: #ede9fe; color: #5b21b6; padding: 10px 14px; border-radius: 8px; font-weight: bold; margin-bottom: 12px; text-align: center; }
     input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
     button { background: #6b21a8; color: white; border: none; font-weight: bold; cursor: pointer; }
     button.secondary { background: #374151; }
@@ -15,7 +16,8 @@
   </style>
 </head>
 <body>
-  <h2>إرسال معاملة A2U (Testnet)</h2>
+  <h2>إرسال معاملات A2U (Testnet)</h2>
+  <div class="badge" id="counter">المعاملات الناجحة: 0 / 5</div>
 
   <button type="button" class="secondary" onclick="loginWithPi()">جلب User UID عبر تسجيل الدخول بـ Pi</button>
   <small>معرف المستخدم (UID) مختلف عن عنوان المحفظة الذي يبدأ بحرف G.</small>
@@ -23,12 +25,20 @@
   <input id="uid" type="text" placeholder="اكتبي معرف المستخدم هنا (Pi User UID)" />
   <input id="wallet" type="text" placeholder="عنوان المحفظة المستلمة اختياري (G...)" />
   <input id="amount" type="text" value="0.01" placeholder="المبلغ (مثلاً 0.01)" />
+  <input id="memo" type="text" value="Luxury Deals A2U Test" placeholder="ملاحظة المعاملة (Memo)" />
   <button type="button" onclick="sendPayment()">إرسال المعاملة الآن</button>
+
   <pre id="output">النتيجة ستظهر هنا...</pre>
 
   <script>
+    let successCount = 0;
+
     if (window.Pi) {
       window.Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `المعاملات الناجحة: ${successCount} / 5`;
     }
 
     async function loginWithPi() {
@@ -59,6 +69,7 @@
       const uid = document.getElementById("uid").value.trim();
       const recipient = document.getElementById("wallet").value.trim();
       const amount = document.getElementById("amount").value.trim();
+      const memo = document.getElementById("memo").value.trim();
       const output = document.getElementById("output");
 
       if (!uid) {
@@ -72,10 +83,15 @@
         const res = await fetch("/api/a2u", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uid, recipient, amount })
+          body: JSON.stringify({ uid, recipient, amount, memo })
         });
         const data = await res.json();
         output.textContent = JSON.stringify(data, null, 2);
+
+        if (res.ok && data.success) {
+          successCount++;
+          updateCounter();
+        }
       } catch (err) {
         output.textContent = "خطأ في الاتصال: " + err.message;
       }
