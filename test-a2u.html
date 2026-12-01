@@ -4,32 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>اختبار معاملات A2U - التست نت</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; background: #f9f9fb; }
-    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
     button { background: #6b21a8; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button.secondary { background: #374151; }
     pre { background: #1e1e2e; color: #a6e3a1; padding: 12px; border-radius: 8px; overflow-x: auto; direction: ltr; }
+    small { color: #555; display: block; margin-bottom: 6px; }
   </style>
 </head>
 <body>
   <h2>إرسال معاملة A2U (Testnet)</h2>
-  <input id="wallet" type="text" placeholder="الصقي عنوان المحفظة المستلمة هنا (G...)" />
+
+  <button type="button" class="secondary" onclick="loginWithPi()">جلب User UID عبر تسجيل الدخول بـ Pi</button>
+  <small>معرف المستخدم (UID) مختلف عن عنوان المحفظة الذي يبدأ بحرف G.</small>
+
+  <input id="uid" type="text" placeholder="اكتبي معرف المستخدم هنا (Pi User UID)" />
+  <input id="wallet" type="text" placeholder="عنوان المحفظة المستلمة اختياري (G...)" />
   <input id="amount" type="text" value="0.01" placeholder="المبلغ (مثلاً 0.01)" />
-  <button onclick="sendPayment()">إرسال المعاملة الآن</button>
+  <button type="button" onclick="sendPayment()">إرسال المعاملة الآن</button>
   <pre id="output">النتيجة ستظهر هنا...</pre>
 
   <script>
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    async function loginWithPi() {
+      const output = document.getElementById("output");
+      if (!window.Pi) {
+        output.textContent = "افتحي الصفحة داخل متصفح Pi (Pi Browser) أو اكتبي الـ UID يدوياً.";
+        return;
+      }
+
+      try {
+        output.textContent = "جاري تسجيل الدخول عبر Pi...";
+        const auth = await window.Pi.authenticate(["username", "payments"], () => {});
+        if (auth && auth.user && auth.user.uid) {
+          document.getElementById("uid").value = auth.user.uid;
+          output.textContent = JSON.stringify({
+            username: auth.user.username,
+            uid: auth.user.uid
+          }, null, 2);
+        } else {
+          output.textContent = "لم يتم استلام uid من Pi.";
+        }
+      } catch (err) {
+        output.textContent = "خطأ في تسجيل الدخول بـ Pi: " + err.message;
+      }
+    }
+
     async function sendPayment() {
+      const uid = document.getElementById("uid").value.trim();
       const recipient = document.getElementById("wallet").value.trim();
       const amount = document.getElementById("amount").value.trim();
       const output = document.getElementById("output");
+
+      if (!uid) {
+        output.textContent = "من فضلك أدخلي Pi User UID أولاً قبل الإرسال.";
+        return;
+      }
+
       output.textContent = "جاري إرسال الطلب...";
 
       try {
         const res = await fetch("/api/a2u", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ recipient, amount })
+          body: JSON.stringify({ uid, recipient, amount })
         });
         const data = await res.json();
         output.textContent = JSON.stringify(data, null, 2);
