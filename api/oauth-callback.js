@@ -28,6 +28,15 @@ async function verifyAndSave(accessToken, state) {
 }
 
 export default async function handler(req, res) {
+    if (req.method === "POST") {
+        const { accessToken, state } = req.body || {};
+        const user = await verifyAndSave(accessToken, state);
+        if (!user) {
+            return res.status(401).json({ error: "Verification failed" });
+        }
+        return res.status(200).json({ authenticated: true, user });
+    }
+
     const queryToken = req.query?.access_token || req.query?.token || "";
     const queryState = req.query?.state || "";
 
