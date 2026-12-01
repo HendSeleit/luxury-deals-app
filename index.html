@@ -1,125 +1,345 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxury Deals Store - متجر الصفقات الفاخرة</title>
-    
-    <!-- ربط ملف التنسيق الخارجي -->
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- ربط مكتبة Pi Network SDK -->
+    <title>Luxury Deals Store</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    <style>
+        :root {
+            --bg-dark: #10051d;
+            --bg-card: #1a092e;
+            --gold: #d4a64a;
+            --gold-bright: #f0c66c;
+            --text-main: #ffffff;
+            --text-muted: #c8bdd6;
+            --border-gold: rgba(212, 166, 74, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 28px 20px 18px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        header h1 {
+            color: var(--gold);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        .status-bar {
+            max-width: 1140px;
+            margin: 18px auto 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-badge {
+            font-size: 0.9rem;
+            color: var(--gold-bright);
+        }
+
+        .connect-btn {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .connect-btn:hover {
+            background: rgba(212, 166, 74, 0.14);
+        }
+
+        .showcase {
+            max-width: 1140px;
+            width: 100%;
+            margin: 24px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            flex: 1;
+        }
+
+        .item-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .item-card img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            display: block;
+            background-color: #090212;
+        }
+
+        .item-body {
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .item-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .item-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 16px;
+        }
+
+        .pay-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+            color: #120620;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .pay-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-gold);
+            padding: 22px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background-color: #0b0314;
+        }
+
+        .legal-links {
+            margin-bottom: 8px;
+        }
+
+        .legal-links a {
+            color: var(--gold);
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        .legal-links a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 900px) {
+            .showcase {
+                grid-template-columns: 1fr;
+                max-width: 460px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <!-- الهيدر (شعار المتجر واسمه) -->
     <header>
-        <div class="logo-container">
-            <span class="logo-icon">LD</span>
-            <div class="store-titles">
-                <h1>Luxury Deals Store</h1>
-                <p>Curated luxury deals with Pi - صفقات فاخرة منتقاة بباي</p>
-            </div>
-        </div>
+        <h1>Luxury Deals Store</h1>
+        <p>Curated luxury deals with Pi</p>
     </header>
 
-    <!-- القسم الرئيسي لعرض المنتجات -->
-    <main class="products-container">
-        
-        <!-- المنتج 1: عقد بولغري -->
-        <article class="product-card">
-            <img src="img_3.png" alt="عقد بولغري الماسي" class="product-image">
-            <div class="product-details">
-                <h2>Bvlgari Diamond Necklace</h2>
-                <p class="product-description">A masterpiece of fine jewelry, handcrafted with natural diamonds.</p>
-                <p class="product-price">Price: <span>3140 Pi</span></p>
-                <!-- زر الدفع الخاص بهذا المنتج -->
-                <button class="pay-btn" onclick="payWithPi('3140', 'Bvlgari Necklace')">
-                    شراء الآن بباي
+    <div class="status-bar">
+        <span id="piUserStatus" class="user-badge">Pi Wallet: Not Connected</span>
+        <button id="connectPiBtn" class="connect-btn" onclick="connectPiWallet()">Connect Pi</button>
+    </div>
+
+    <main class="showcase">
+        <article class="item-card">
+            <img src="sda.jpg" alt="Bvlgari Diamond Necklace">
+            <div class="item-body">
+                <h2 class="item-title">Bvlgari Diamond Necklace</h2>
+                <p class="item-desc">A masterpiece of fine jewelry.</p>
+                <div class="item-price">Price: 3140 Pi</div>
+                <button class="pay-btn" onclick="handlePayment('Bvlgari Diamond Necklace', 3140, this)">
+                    Pay 3140 Pi
                 </button>
             </div>
         </article>
 
-        <!-- المنتج 2: ساعة AP -->
-        <article class="product-card">
-            <img src="img_4.png" alt="ساعة Audemars Piguet" class="product-image">
-            <div class="product-details">
-                <h2>Audemars Piguet 45mm</h2>
-                <p class="product-description">Exclusive limited-edition timepiece featuring iconic craftsmanship.</p>
-                <p class="product-price">Price: <span>3140 Pi</span></p>
-                <button class="pay-btn" onclick="payWithPi('3140', 'AP Watch')">
-                    شراء الآن بباي
+        <article class="item-card">
+            <img src="dew.jpg" alt="Audemars Piguet 45mm">
+            <div class="item-body">
+                <h2 class="item-title">Audemars Piguet 45mm</h2>
+                <p class="item-desc">Limited Edition timepiece.</p>
+                <div class="item-price">Price: 3140 Pi</div>
+                <button class="pay-btn" onclick="handlePayment('Audemars Piguet 45mm', 3140, this)">
+                    Pay 3140 Pi
                 </button>
             </div>
         </article>
 
-        <!-- المنتج 3: شنطة هيرميس -->
-        <article class="product-card">
-            <img src="img_5.png" alt="شنطة هيرميس هيمالايا" class="product-image">
-            <div class="product-details">
-                <h2>Hermès Himalaya Birkin</h2>
-                <p class="product-description">The ultimate holy grail luxury handbag, highly collectible.</p>
-                <p class="product-price">Price: <span>3140 Pi</span></p>
-                <button class="pay-btn" onclick="payWithPi('3140', 'Hermes Bag')">
-                    شراء الآن بباي
+        <article class="item-card">
+            <img src="gds.jpg" alt="Hermès Himalaya Birkin">
+            <div class="item-body">
+                <h2 class="item-title">Hermès Himalaya Birkin</h2>
+                <p class="item-desc">The ultimate luxury accessory.</p>
+                <div class="item-price">Price: 3140 Pi</div>
+                <button class="pay-btn" onclick="handlePayment('Hermès Himalaya Birkin', 3140, this)">
+                    Pay 3140 Pi
                 </button>
             </div>
         </article>
-
     </main>
 
-    <!-- الفوتر (الشروط وسياسة الخصوصية) -->
     <footer>
-        <div class="footer-links">
-            <a href="#">شروط الخدمة</a> |
-            <a href="#">سياسة الخصوصية</a> |
-            <a href="#">ضمان الأصالة</a>
+        <div class="legal-links">
+            <a href="legal.html">Terms of Service</a> |
+            <a href="legal.html">Privacy Policy</a> |
+            <a href="legal.html">Authenticity Guarantee</a>
         </div>
-        <p class="developer-credit">Developed by Luxury Deals Dev Team - © 2023</p>
+        <div>Developed by Luxury Deals Dev Team - Luxury Deals Store</div>
     </footer>
 
-    <!-- كود JavaScript لتفعيل الدفع عبر Pi -->
     <script>
-        // 1. تهيئة الـ SDK (استبدلي YOUR_CLIENT_ID بـ ID الخاص بك من بوابة المطورين)
-        Pi.init({ version: "2.0" });
+        // غيّر sandbox إلى false عند النشر الفعلي على Mainnet
+        Pi.init({ version: "2.0", sandbox: false });
 
-        // 2. دالة إطلاق عملية الدفع
-        async function payWithPi(amount, productDescription) {
+        let authenticatedUser = null;
+
+        async function connectPiWallet() {
             try {
-                // التحقق من توفر متصفح باي
-                const scopes = ['payments', 'username'];
-                const paymentData = {
-                    amount: parseFloat(amount),
-                    memo: `Purchase of ${productDescription}`, // ملاحظة المعاملة
-                    metadata: { item: productDescription }, // بيانات إضافية
-                };
-
-                const payment = await Pi.createPayment(paymentData, {
-                    onReadyForServerApproval: (paymentId) => {
-                        console.log("Payment Ready for Approval:", paymentId);
-                        // هنا يجب إرسال الـ paymentId إلى الباك إند الخاص بك لتأكيده
-                        // fetch('/api/approve-payment', { method: 'POST', body: JSON.stringify({ paymentId }) });
-                    },
-                    onReadyForServerCompletion: (paymentId, txid) => {
-                        console.log("Payment Ready for Completion:", paymentId, txid);
-                        // هنا يجب إرسال الـ paymentId و txid إلى الباك إند لإتمام الدفعة
-                        // fetch('/api/complete-payment', { method: 'POST', body: JSON.stringify({ paymentId, txid }) });
-                        alert("تم إرسال طلب الدفع بنجاح! جاري معالجة العملية.");
-                    },
-                    onCancel: (paymentId) => {
-                        console.log("Payment Cancelled:", paymentId);
-                        alert("تم إلغاء عملية الدفع.");
-                    },
-                    onError: (error, paymentId) => {
-                        console.error("Payment Error:", error, paymentId);
-                        alert("حدث خطأ أثناء عملية الدفع. يرجى المحاولة لاحقاً.");
-                    },
-                });
-
+                const scopes = ["username", "payments"];
+                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+                authenticatedUser = auth.user;
+                document.getElementById("piUserStatus").textContent =
+                    `Connected: @${authenticatedUser.username}`;
+                document.getElementById("connectPiBtn").textContent = "Connected";
             } catch (err) {
-                console.error("Pi SDK Error:", err);
-                alert("تعذر الاتصال بـ Pi Network. تأكدي أنكِ تستخدمين Pi Browser.");
+                console.error("Pi Auth Error:", err);
+                alert("Please open this app inside Pi Browser to connect your wallet.");
+            }
+        }
+
+        function onIncompletePaymentFound(payment) {
+            console.log("Incomplete payment found:", payment);
+            if (payment && payment.identifier) {
+                fetch("/api/complete", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        paymentId: payment.identifier,
+                        txid: payment.transaction ? payment.transaction.txid : null
+                    })
+                }).catch((e) => console.error(e));
+            }
+        }
+
+        async function handlePayment(itemName, amount, btnElement) {
+            const originalText = btnElement.textContent;
+            btnElement.disabled = true;
+            btnElement.textContent = "Processing...";
+
+            try {
+                if (!authenticatedUser) {
+                    const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+                    authenticatedUser = auth.user;
+                    document.getElementById("piUserStatus").textContent =
+                        `Connected: @${authenticatedUser.username}`;
+                    document.getElementById("connectPiBtn").textContent = "Connected";
+                }
+
+                await Pi.createPayment(
+                    {
+                        amount: Number(amount),
+                        memo: `Order: ${itemName} - 3140 Pi`,
+                        metadata: { item: itemName, pricePi: amount }
+                    },
+                    {
+                        onReadyForServerApproval: async (paymentId) => {
+                            await fetch("/api/approve", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId })
+                            });
+                        },
+                        onReadyForServerCompletion: async (paymentId, txid) => {
+                            await fetch("/api/complete", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId, txid })
+                            });
+                            alert(`Payment completed for ${itemName}! TXID: ${txid}`);
+                        },
+                        onCancel: (paymentId) => {
+                            console.log("Cancelled:", paymentId);
+                            alert("Payment was cancelled.");
+                        },
+                        onError: (error, payment) => {
+                            console.error("Payment Error:", error, payment);
+                            alert("Payment failed. Please try again.");
+                        }
+                    }
+                );
+            } catch (err) {
+                console.error("Create Payment Error:", err);
+                alert("Could not start payment. Make sure you are inside Pi Browser.");
+            } finally {
+                btnElement.disabled = false;
+                btnElement.textContent = originalText;
             }
         }
     </script>
