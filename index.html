@@ -493,22 +493,38 @@
     </footer>
 
     <script>
-        Pi.init({ version: "2.0", sandbox: false });
-
         let authenticatedUser = null;
         let isAuthenticating = false;
         let cart = [];
 
+        function isInsidePiBrowser() {
+            return /PiBrowser/i.test(navigator.userAgent);
+        }
+
+        function safeInitPi() {
+            try {
+                if (window.Pi && typeof window.Pi.init === "function") {
+                    window.Pi.init({ version: "2.0", sandbox: false });
+                    return true;
+                }
+            } catch (e) {
+                console.error("Pi.init error:", e);
+            }
+            return false;
+        }
+
         function openModal(id) {
-            document.getElementById(id).classList.add("open");
+            const el = document.getElementById(id);
+            if (el) el.classList.add("open");
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.remove("open");
+            const el = document.getElementById(id);
+            if (el) el.classList.remove("open");
         }
 
         function closeModalOnBackdrop(event, id) {
-            if (event.target.id === id) {
+            if (event.target && event.target.id === id) {
                 closeModal(id);
             }
         }
@@ -518,8 +534,10 @@
             const piSchemeUrl = `pi://${cleanUrl}`;
             const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(piSchemeUrl)}`;
 
-            document.getElementById("piQrImage").src = qrApiUrl;
-            document.getElementById("openPiDeepLink").href = piSchemeUrl;
+            const qrImg = document.getElementById("piQrImage");
+            const deepLink = document.getElementById("openPiDeepLink");
+            if (qrImg) qrImg.src = qrApiUrl;
+            if (deepLink) deepLink.href = piSchemeUrl;
             openModal("qrLoginModal");
         }
 
@@ -540,29 +558,39 @@
 
         async function signInWithPi() {
             if (isAuthenticating) return authenticatedUser;
-            isAuthenticating = true;
 
+            if (!isInsidePiBrowser()) {
+                showPiQrModal();
+                return null;
+            }
+
+            isAuthenticating = true;
             const labelEl = document.getElementById("piAuthLabel");
-            const prevText = labelEl.textContent;
-            labelEl.textContent = "Sign in with Pi...";
+            const prevText = labelEl ? labelEl.textContent : "Sign in with Pi";
+            if (labelEl) labelEl.textContent = "Signing in...";
 
             try {
+                const sdkReady = safeInitPi();
+                if (!sdkReady || typeof window.Pi.authenticate !== "function") {
+                    throw new Error("Pi SDK not available");
+                }
+
                 const scopes = ["username", "payments"];
-                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+                const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
                 authenticatedUser = auth.user;
 
-                // إرسال التوكن للسيرفر للتحقق الحقيقي من جلسة المستخدم
                 if (auth.accessToken) {
                     await verifyTokenWithBackend(auth.accessToken);
                 }
 
-                labelEl.textContent = `@${authenticatedUser.username}`;
+                if (labelEl && authenticatedUser) {
+                    labelEl.textContent = `@${authenticatedUser.username}`;
+                }
                 closeModal("qrLoginModal");
                 return authenticatedUser;
             } catch (err) {
                 console.error("Pi Auth Error:", err);
-                labelEl.textContent = prevText;
-                // إذا تم فتح الموقع من متصفح عادي خارج Pi Browser، نعرض QR Code للانتقال لـ Pi Browser
+                if (labelEl) labelEl.textContent = prevText;
                 showPiQrModal();
                 return null;
             } finally {
@@ -570,10 +598,11 @@
             }
         }
 
-        // محاولة تسجيل الدخول تلقائياً عند فتح الصفحة داخل Pi Browser
-        window.addEventListener("DOMContentLoaded", async () => {
-            if (navigator.userAgent.includes("PiBrowser") && window.Pi) {
-                await signInWithPi();
+        window.addEventListener("DOMContentLoaded", () => {
+            safeInitPi();
+            renderCart();
+            if (isInsidePiBrowser()) {
+                signInWithPi().catch((err) => console.error("Auto sign-in error:", err));
             }
         });
 
@@ -607,9 +636,11 @@
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
             const totalPi = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-            countEl.textContent = totalQty;
-            totalEl.textContent = `${totalPi} Pi`;
-            checkoutBtn.disabled = cart.length === 0;
+            if (countEl) countEl.textContent = totalQty;
+            if (totalEl) totalEl.textContent = `${totalPi} Pi`;
+            if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
+
+            if (!itemsContainer) return;
 
             if (cart.length === 0) {
                 itemsContainer.innerHTML = `<div class="cart-empty">Your cart is empty.</div>`;
@@ -654,9 +685,11 @@
             if (cart.length === 0) return;
 
             const checkoutBtn = document.getElementById("checkoutBtn");
-            const originalText = checkoutBtn.textContent;
-            checkoutBtn.disabled = true;
-            checkoutBtn.textContent = "Processing...";
+            const originalText = checkoutBtn ? checkoutBtn.textContent : "Pay with Pi";
+            if (checkoutBtn) {
+                checkoutBtn.disabled = true;
+                checkoutBtn.textContent = "Processing...";
+            }
 
             try {
                 if (!authenticatedUser) {
@@ -667,7 +700,7 @@
                 const totalPi = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
                 const summary = cart.map((i) => `${i.name} (x${i.qty})`).join(", ");
 
-                await Pi.createPayment(
+                await window.Pi.createPayment(
                     {
                         amount: Number(totalPi),
                         memo: `Order: ${summary}`,
@@ -704,12 +737,12 @@
             } catch (err) {
                 console.error("Checkout Error:", err);
             } finally {
-                checkoutBtn.disabled = cart.length === 0;
-                checkoutBtn.textContent = originalText;
+                if (checkoutBtn) {
+                    checkoutBtn.disabled = cart.length === 0;
+                    checkoutBtn.textContent = originalText;
+                }
             }
         }
-
-        renderCart();
     </script>
 </body>
 </html>
