@@ -8,6 +8,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.PI_TESTNET_API_KEY;
   const walletSecret = process.env.PI_WALLET_SECRET;
   const horizonUrl = process.env.PI_TESTNET_HORIZON_URL || "https://api.testnet.minepi.com";
+  const txFee = process.env.PI_TESTNET_BASE_FEE || "100000";
 
   if (!apiKey || !walletSecret) {
     return res.status(500).json({
@@ -27,7 +28,7 @@ export default async function handler(req, res) {
     const sourceAccount = await server.loadAccount(sourceKeypair.publicKey());
 
     const tx = new StellarSdk.TransactionBuilder(sourceAccount, {
-      fee: StellarSdk.BASE_FEE,
+      fee: txFee,
       networkPassphrase: "Pi Testnet",
     })
       .addOperation(
