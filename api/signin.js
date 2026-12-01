@@ -1,5 +1,23 @@
 globalThis.__PI_LOGIN_SESSIONS__ = globalThis.__PI_LOGIN_SESSIONS__ || new Map();
 
+async function writeAuthenticatedSession(sessionId, userPayload) {
+    const record = {
+        authenticated: true,
+        user: userPayload,
+        updatedAt: Date.now()
+    };
+    globalThis.__PI_LOGIN_SESSIONS__.set(sessionId, record);
+
+    const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+    if (url && token) {
+        await fetch(`${url}/set/pi_session:${sessionId}/${encodeURIComponent(JSON.stringify(record))}/ex/600`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => {});
+    }
+}
+
 export default async function handler(req, res) {
     if (req.method !== "POST") {
         return res.status(405).json({ error: "Method not allowed" });
@@ -29,11 +47,7 @@ export default async function handler(req, res) {
         };
 
         if (sessionId) {
-            globalThis.__PI_LOGIN_SESSIONS__.set(sessionId, {
-                authenticated: true,
-                user: userPayload,
-                updatedAt: Date.now()
-            });
+            await writeAuthenticatedSession(sessionId, userPayload);
         }
 
         return res.status(200).json({
