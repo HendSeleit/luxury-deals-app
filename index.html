@@ -17,11 +17,7 @@
             --border-gold: rgba(212, 166, 74, 0.28);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             background-color: var(--bg-dark);
@@ -37,19 +33,8 @@
             text-align: center;
             border-bottom: 1px solid var(--border-gold);
         }
-
-        header h1 {
-            color: var(--gold);
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-top: 6px;
-        }
+        header h1 { color: var(--gold); font-size: 2rem; font-weight: 700; letter-spacing: 0.5px; }
+        header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 6px; }
 
         .top-actions {
             max-width: 1140px;
@@ -77,10 +62,8 @@
             gap: 8px;
             transition: 0.25s ease;
         }
-
-        .pi-auth-btn:hover {
-            background: rgba(212, 166, 74, 0.14);
-        }
+        .pi-auth-btn:hover { background: rgba(212, 166, 74, 0.14); }
+        .pi-auth-btn:disabled { opacity: 0.6; cursor: wait; }
 
         .cart-btn {
             background: linear-gradient(135deg, var(--gold), var(--gold-bright));
@@ -96,10 +79,7 @@
             gap: 8px;
             transition: 0.25s ease;
         }
-
-        .cart-btn:hover {
-            filter: brightness(1.06);
-        }
+        .cart-btn:hover { filter: brightness(1.06); }
 
         .cart-count {
             background-color: #120620;
@@ -130,7 +110,6 @@
             flex-direction: column;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
         }
-
         .item-card img {
             width: 100%;
             aspect-ratio: 16 / 10;
@@ -138,35 +117,10 @@
             display: block;
             background-color: #090212;
         }
-
-        .item-body {
-            padding: 20px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .item-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 8px;
-        }
-
-        .item-desc {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-            line-height: 1.5;
-        }
-
-        .item-price {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--gold);
-            margin-bottom: 16px;
-        }
+        .item-body { padding: 20px; text-align: center; display: flex; flex-direction: column; flex: 1; }
+        .item-title { font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+        .item-desc { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+        .item-price { font-size: 1.15rem; font-weight: 700; color: var(--gold); margin-bottom: 16px; }
 
         .add-cart-btn {
             margin-top: auto;
@@ -181,11 +135,7 @@
             cursor: pointer;
             transition: transform 0.2s ease, filter 0.2s ease;
         }
-
-        .add-cart-btn:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.05);
-        }
+        .add-cart-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
 
         .modal-backdrop {
             position: fixed;
@@ -197,10 +147,7 @@
             padding: 20px;
             z-index: 1000;
         }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
+        .modal-backdrop.open { display: flex; }
 
         .modal-box {
             background-color: var(--bg-modal);
@@ -211,7 +158,6 @@
             padding: 22px;
             box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
         }
-
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -220,12 +166,7 @@
             padding-bottom: 12px;
             margin-bottom: 16px;
         }
-
-        .modal-header h2 {
-            color: var(--gold);
-            font-size: 1.15rem;
-        }
-
+        .modal-header h2 { color: var(--gold); font-size: 1.15rem; }
         .close-modal-btn {
             background: transparent;
             color: var(--text-muted);
@@ -235,55 +176,7 @@
             line-height: 1;
         }
 
-        .qr-content {
-            text-align: center;
-        }
-
-        .qr-frame {
-            background: #ffffff;
-            padding: 12px;
-            border-radius: 12px;
-            display: inline-block;
-            margin-bottom: 16px;
-        }
-
-        .qr-frame img {
-            width: 200px;
-            height: 200px;
-            display: block;
-        }
-
-        .qr-steps {
-            text-align: left;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.65;
-            padding-left: 20px;
-            margin-bottom: 16px;
-        }
-
-        .open-pi-browser-btn {
-            display: block;
-            width: 100%;
-            text-align: center;
-            text-decoration: none;
-            padding: 12px 18px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-            color: #120620;
-            font-weight: 700;
-            font-size: 0.98rem;
-        }
-
-        .cart-items {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 260px;
-            overflow-y: auto;
-            margin-bottom: 16px;
-        }
-
+        .cart-items { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; margin-bottom: 16px; }
         .cart-row {
             display: flex;
             justify-content: space-between;
@@ -294,18 +187,8 @@
             padding: 10px 12px;
             gap: 10px;
         }
-
-        .cart-row-info {
-            font-size: 0.92rem;
-        }
-
-        .cart-row-price {
-            color: var(--gold);
-            font-weight: 700;
-            font-size: 0.88rem;
-            margin-top: 2px;
-        }
-
+        .cart-row-info { font-size: 0.92rem; }
+        .cart-row-price { color: var(--gold); font-weight: 700; font-size: 0.88rem; margin-top: 2px; }
         .remove-item-btn {
             background: transparent;
             color: #ff9d9d;
@@ -315,14 +198,7 @@
             font-size: 0.8rem;
             cursor: pointer;
         }
-
-        .cart-empty {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 24px 0;
-            font-size: 0.95rem;
-        }
-
+        .cart-empty { text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 0.95rem; }
         .cart-total {
             display: flex;
             justify-content: space-between;
@@ -334,7 +210,6 @@
             padding-top: 14px;
             margin-bottom: 16px;
         }
-
         .checkout-btn {
             width: 100%;
             padding: 12px 18px;
@@ -346,11 +221,7 @@
             font-weight: 700;
             cursor: pointer;
         }
-
-        .checkout-btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
+        .checkout-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
         footer {
             border-top: 1px solid var(--border-gold);
@@ -360,26 +231,12 @@
             font-size: 0.88rem;
             background-color: #0b0314;
         }
-
-        .legal-links {
-            margin-bottom: 8px;
-        }
-
-        .legal-links a {
-            color: var(--gold);
-            text-decoration: none;
-            margin: 0 8px;
-        }
-
-        .legal-links a:hover {
-            text-decoration: underline;
-        }
+        .legal-links { margin-bottom: 8px; }
+        .legal-links a { color: var(--gold); text-decoration: none; margin: 0 8px; }
+        .legal-links a:hover { text-decoration: underline; }
 
         @media (max-width: 900px) {
-            .showcase {
-                grid-template-columns: 1fr;
-                max-width: 460px;
-            }
+            .showcase { grid-template-columns: 1fr; max-width: 460px; }
         }
     </style>
 </head>
@@ -417,9 +274,7 @@
                 <h2 class="item-title">Bvlgari Diamond Necklace</h2>
                 <p class="item-desc">A masterpiece of fine jewelry.</p>
                 <div class="item-price">Price: 3140 Pi</div>
-                <button class="add-cart-btn" onclick="addToCart('Bvlgari Diamond Necklace', 3140, this)">
-                    Add to Cart
-                </button>
+                <button class="add-cart-btn" onclick="addToCart('Bvlgari Diamond Necklace', 3140, this)">Add to Cart</button>
             </div>
         </article>
 
@@ -429,9 +284,7 @@
                 <h2 class="item-title">Audemars Piguet 45mm</h2>
                 <p class="item-desc">Limited Edition timepiece.</p>
                 <div class="item-price">Price: 3140 Pi</div>
-                <button class="add-cart-btn" onclick="addToCart('Audemars Piguet 45mm', 3140, this)">
-                    Add to Cart
-                </button>
+                <button class="add-cart-btn" onclick="addToCart('Audemars Piguet 45mm', 3140, this)">Add to Cart</button>
             </div>
         </article>
 
@@ -441,34 +294,10 @@
                 <h2 class="item-title">Hermès Himalaya Birkin</h2>
                 <p class="item-desc">The ultimate luxury accessory.</p>
                 <div class="item-price">Price: 3140 Pi</div>
-                <button class="add-cart-btn" onclick="addToCart('Hermès Himalaya Birkin', 3140, this)">
-                    Add to Cart
-                </button>
+                <button class="add-cart-btn" onclick="addToCart('Hermès Himalaya Birkin', 3140, this)">Add to Cart</button>
             </div>
         </article>
     </main>
-
-    <div id="qrLoginModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'qrLoginModal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h2>Sign in with Pi</h2>
-                <button class="close-modal-btn" onclick="closeModal('qrLoginModal')">&times;</button>
-            </div>
-            <div class="qr-content">
-                <div class="qr-frame">
-                    <img id="piQrImage" alt="Sign in with Pi QR Code">
-                </div>
-                <ol class="qr-steps">
-                    <li>Open your phone's camera app</li>
-                    <li>Point it at the QR code and tap the link that appears</li>
-                    <li>Tap Allow in the Pi Browser app</li>
-                </ol>
-                <a id="openPiAuthorizeLink" class="open-pi-browser-btn" href="#" target="_blank" rel="noopener noreferrer">
-                    Continue to Pi Sign-in
-                </a>
-            </div>
-        </div>
-    </div>
 
     <div id="cartModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'cartModal')">
         <div class="modal-box">
@@ -481,9 +310,7 @@
                 <span>Total</span>
                 <span id="cartTotalAmount">0 Pi</span>
             </div>
-            <button id="checkoutBtn" class="checkout-btn" onclick="checkoutWithPi()">
-                Pay with Pi
-            </button>
+            <button id="checkoutBtn" class="checkout-btn" onclick="checkoutWithPi()">Pay with Pi</button>
         </div>
     </div>
 
@@ -497,10 +324,19 @@
     </footer>
 
     <script>
+        /* ============================================================
+           CONFIG - Configured for Luxury Deals Store
+           ============================================================ */
+        const PI_CLIENT_ID = "PVVN1vHmimtAHw0pSXVvRBytAJWiUjs0qaLLbrVu42U";
+        const PI_REDIRECT_URI = "https://luxury-deals-app.vercel.app/";
+        const PI_SANDBOX = false;
+        const PI_EXTERNAL_SCOPES = "username";
+        /* ============================================================ */
+
         let authenticatedUser = null;
+        let accessToken = null;
         let isAuthenticating = false;
         let cart = [];
-        let pollTimer = null;
 
         function isInsidePiBrowser() {
             return /PiBrowser/i.test(navigator.userAgent);
@@ -509,7 +345,7 @@
         function safeInitPi() {
             try {
                 if (window.Pi && typeof window.Pi.init === "function") {
-                    window.Pi.init({ version: "2.0", sandbox: false });
+                    window.Pi.init({ version: "2.0", sandbox: PI_SANDBOX });
                     return true;
                 }
             } catch (e) {
@@ -518,134 +354,144 @@
             return false;
         }
 
-        function stopPollingSession() {
-            if (pollTimer) {
-                clearInterval(pollTimer);
-                pollTimer = null;
-            }
+        /* ---------- small UI helpers ---------- */
+        function setAuthLabel(text) {
+            const el = document.getElementById("piAuthLabel");
+            if (el) el.textContent = text;
+        }
+
+        function setSignedIn(user) {
+            authenticatedUser = user;
+            setAuthLabel("@" + user.username);
+            try { sessionStorage.setItem("pi_user", JSON.stringify({ uid: user.uid, username: user.username })); } catch (e) {}
         }
 
         function openModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.add("open");
         }
-
         function closeModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.remove("open");
-            if (id === "qrLoginModal") {
-                stopPollingSession();
-            }
         }
-
         function closeModalOnBackdrop(event, id) {
-            if (event.target && event.target.id === id) {
-                closeModal(id);
-            }
+            if (event.target && event.target.id === id) closeModal(id);
         }
 
-        function startPollingOAuthState(state) {
-            stopPollingSession();
-            pollTimer = setInterval(async () => {
-                try {
-                    const res = await fetch(`/api/session-status?state=${encodeURIComponent(state)}`);
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    if (data.authenticated && data.user && data.user.username) {
-                        authenticatedUser = data.user;
-                        const labelEl = document.getElementById("piAuthLabel");
-                        if (labelEl) labelEl.textContent = `@${data.user.username}`;
-                        stopPollingSession();
-                        closeModal("qrLoginModal");
-                    }
-                } catch (err) {
-                    console.warn("OAuth poll warning:", err);
-                }
-            }, 2000);
+        /* ---------- Pi identity ---------- */
+        async function fetchMe(token) {
+            const res = await fetch("https://api.minepi.com/v2/me", {
+                headers: { Authorization: "Bearer " + token }
+            });
+            if (!res.ok) throw new Error("Pi /v2/me failed with status " + res.status);
+            return res.json();
         }
 
-        async function openPiOAuthQrModal() {
-            const res = await fetch("/api/oauth-url");
-            if (!res.ok) {
-                throw new Error("Could not generate Pi OAuth authorize URL");
-            }
-            const { authorizeUrl, state } = await res.json();
+        /* ---------- Sign in: ordinary browser (OAuth implicit flow) ---------- */
+        function startExternalSignIn() {
+            const state = crypto.randomUUID();
+            sessionStorage.setItem("pi_oauth_state", state);
 
-            const piDeepLink = authorizeUrl.replace(/^https?:\/\//i, "pi://");
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(piDeepLink)}`;
+            const url = new URL("https://accounts.pinet.com/oauth/authorize");
+            url.searchParams.set("response_type", "token");
+            url.searchParams.set("client_id", PI_CLIENT_ID);
+            url.searchParams.set("redirect_uri", PI_REDIRECT_URI);
+            url.searchParams.set("scope", PI_EXTERNAL_SCOPES);
+            url.searchParams.set("state", state);
 
-            const qrImg = document.getElementById("piQrImage");
-            const authLink = document.getElementById("openPiAuthorizeLink");
-
-            if (qrImg) qrImg.src = qrApiUrl;
-            if (authLink) authLink.href = authorizeUrl;
-
-            openModal("qrLoginModal");
-            if (state) {
-                startPollingOAuthState(state);
-            }
+            window.location.assign(url.toString());
         }
 
+        async function handleOAuthCallback() {
+            const hash = window.location.hash.slice(1);
+            if (!hash) return false;
+
+            const params = new URLSearchParams(hash);
+            if (!params.has("access_token") && !params.has("error")) return false;
+
+            const expectedState = sessionStorage.getItem("pi_oauth_state");
+            sessionStorage.removeItem("pi_oauth_state");
+
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+
+            if (!expectedState || params.get("state") !== expectedState) {
+                alert("Sign-in failed: security check (state) did not match. Please try again.");
+                return true;
+            }
+
+            const error = params.get("error");
+            if (error) {
+                if (error !== "cancelled") alert("Pi sign-in failed: " + error);
+                return true;
+            }
+
+            try {
+                const me = await fetchMe(params.get("access_token"));
+                setSignedIn(me);
+            } catch (err) {
+                console.error("Pi sign-in error:", err);
+                alert("Could not read your Pi identity. Please try again.");
+            }
+            return true;
+        }
+
+        /* ---------- Sign in: inside Pi Browser (Pi SDK) ---------- */
         async function signInWithPi() {
             if (isAuthenticating) return authenticatedUser;
 
             if (!isInsidePiBrowser()) {
-                try {
-                    await openPiOAuthQrModal();
-                } catch (err) {
-                    console.error("OAuth QR error:", err);
-                }
+                startExternalSignIn();
                 return null;
             }
 
             isAuthenticating = true;
-            const labelEl = document.getElementById("piAuthLabel");
-            const prevText = labelEl ? labelEl.textContent : "Sign in with Pi";
-            if (labelEl) labelEl.textContent = "Signing in...";
+            const btn = document.getElementById("piAuthBtn");
+            const prevLabel = document.getElementById("piAuthLabel").textContent;
+            if (btn) btn.disabled = true;
+            setAuthLabel("Signing in...");
 
             try {
-                const sdkReady = safeInitPi();
-                if (!sdkReady || typeof window.Pi.authenticate !== "function") {
+                if (!safeInitPi() || typeof window.Pi.authenticate !== "function") {
                     throw new Error("Pi SDK not available");
                 }
-
                 const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-                authenticatedUser = auth.user;
+                accessToken = auth.accessToken;
 
-                const params = new URLSearchParams(window.location.search);
-                const state = params.get("state") || "";
-
-                if (auth.accessToken) {
-                    await fetch("/api/oauth-callback", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ accessToken: auth.accessToken, state })
-                    }).catch(() => {});
-                }
-
-                if (labelEl && authenticatedUser) {
-                    labelEl.textContent = `@${authenticatedUser.username}`;
-                }
-                closeModal("qrLoginModal");
-                return authenticatedUser;
+                const me = await fetchMe(auth.accessToken);
+                setSignedIn(me);
+                return me;
             } catch (err) {
                 console.error("Pi Auth Error:", err);
-                if (labelEl) labelEl.textContent = prevText;
-                await openPiOAuthQrModal();
+                setAuthLabel(prevLabel);
+                alert("Pi sign-in failed. Please try again.");
                 return null;
             } finally {
                 isAuthenticating = false;
+                if (btn) btn.disabled = false;
             }
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener("DOMContentLoaded", async () => {
             safeInitPi();
             renderCart();
-            if (isInsidePiBrowser()) {
+
+            const wasCallback = await handleOAuthCallback();
+            if (wasCallback) return;
+
+            try {
+                const saved = JSON.parse(sessionStorage.getItem("pi_user") || "null");
+                if (saved && saved.username) {
+                    authenticatedUser = saved;
+                    setAuthLabel("@" + saved.username);
+                }
+            } catch (e) {}
+
+            if (isInsidePiBrowser() && !authenticatedUser) {
                 signInWithPi().catch((err) => console.error("Auto sign-in error:", err));
             }
         });
 
+        /* ---------- Cart ---------- */
         function addToCart(name, price, btnElement) {
             const existing = cart.find((item) => item.name === name);
             if (existing) {
@@ -657,9 +503,7 @@
 
             const originalText = btnElement.textContent;
             btnElement.textContent = "Added";
-            setTimeout(() => {
-                btnElement.textContent = originalText;
-            }, 800);
+            setTimeout(() => { btnElement.textContent = originalText; }, 800);
         }
 
         function removeFromCart(index) {
@@ -677,19 +521,16 @@
             const totalPi = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
             if (countEl) countEl.textContent = totalQty;
-            if (totalEl) totalEl.textContent = `${totalPi} Pi`;
+            if (totalEl) totalEl.textContent = totalPi + " Pi";
             if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
-
             if (!itemsContainer) return;
 
             if (cart.length === 0) {
-                itemsContainer.innerHTML = `<div class="cart-empty">Your cart is empty.</div>`;
+                itemsContainer.innerHTML = '<div class="cart-empty">Your cart is empty.</div>';
                 return;
             }
 
-            itemsContainer.innerHTML = cart
-                .map(
-                    (item, idx) => `
+            itemsContainer.innerHTML = cart.map((item, idx) => `
                 <div class="cart-row">
                     <div class="cart-row-info">
                         <div>${item.name} &times; ${item.qty}</div>
@@ -697,9 +538,7 @@
                     </div>
                     <button class="remove-item-btn" onclick="removeFromCart(${idx})">Remove</button>
                 </div>
-            `
-                )
-                .join("");
+            `).join("");
         }
 
         function openCart() {
@@ -707,6 +546,7 @@
             openModal("cartModal");
         }
 
+        /* ---------- Payments (Pi Browser only) ---------- */
         function onIncompletePaymentFound(payment) {
             console.log("Incomplete payment found:", payment);
             if (payment && payment.identifier) {
@@ -721,8 +561,23 @@
             }
         }
 
+        async function postJson(url, body) {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error(url + " failed with status " + res.status);
+            return res;
+        }
+
         async function checkoutWithPi() {
             if (cart.length === 0) return;
+
+            if (!isInsidePiBrowser() || !window.Pi || typeof window.Pi.createPayment !== "function") {
+                alert("Payments work only inside Pi Browser. Please open this store in Pi Browser to pay.");
+                return;
+            }
 
             const checkoutBtn = document.getElementById("checkoutBtn");
             const originalText = checkoutBtn ? checkoutBtn.textContent : "Pay with Pi";
@@ -732,42 +587,32 @@
             }
 
             try {
-                if (!authenticatedUser) {
+                if (!accessToken) {
                     const user = await signInWithPi();
                     if (!user) return;
                 }
 
                 const totalPi = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-                const summary = cart.map((i) => `${i.name} (x${i.qty})`).join(", ");
+                const summary = cart.map((i) => i.name + " (x" + i.qty + ")").join(", ");
 
                 await window.Pi.createPayment(
                     {
                         amount: Number(totalPi),
-                        memo: `Order: ${summary}`,
+                        memo: "Order: " + summary,
                         metadata: { items: cart, totalPi }
                     },
                     {
                         onReadyForServerApproval: async (paymentId) => {
-                            await fetch("/api/approve", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ paymentId })
-                            });
+                            await postJson("/api/approve", { paymentId });
                         },
                         onReadyForServerCompletion: async (paymentId, txid) => {
-                            await fetch("/api/complete", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ paymentId, txid })
-                            });
+                            await postJson("/api/complete", { paymentId, txid });
                             cart = [];
                             renderCart();
                             closeModal("cartModal");
-                            alert(`Payment completed! TXID: ${txid}`);
+                            alert("Payment completed! TXID: " + txid);
                         },
-                        onCancel: () => {
-                            alert("Payment was cancelled.");
-                        },
+                        onCancel: () => { alert("Payment was cancelled."); },
                         onError: (error) => {
                             console.error("Payment Error:", error);
                             alert("Payment failed. Please try again.");
