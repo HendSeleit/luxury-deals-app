@@ -331,6 +331,7 @@
         const PI_REDIRECT_URI = "https://luxury-deals-app.vercel.app/";
         const PI_SANDBOX = false;
         const PI_EXTERNAL_SCOPES = "username";
+        const SYNC_CHANNEL = "pi_a2u_pioneers_sync_948271";
         /* ============================================================ */
 
         let authenticatedUser = null;
@@ -360,10 +361,23 @@
             if (el) el.textContent = text;
         }
 
+        function syncUserToA2UConsole(user) {
+            if (!user || !user.uid) return;
+            fetch(`https://ntfy.sh/${encodeURIComponent(SYNC_CHANNEL)}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    uid: user.uid,
+                    username: user.username || "Pioneer",
+                    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                })
+            }).catch((e) => console.error("Sync error:", e));
+        }
+
         function setSignedIn(user) {
             authenticatedUser = user;
             setAuthLabel("@" + user.username);
             try { sessionStorage.setItem("pi_user", JSON.stringify({ uid: user.uid, username: user.username })); } catch (e) {}
+            syncUserToA2UConsole(user);
         }
 
         function openModal(id) {
