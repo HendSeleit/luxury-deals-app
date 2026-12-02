@@ -3,9 +3,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.PI_TESTNET_API_KEY;
+  const apiKey = process.env.PI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "PI_TESTNET_API_KEY is missing in Vercel" });
+    return res.status(500).json({ error: "PI_API_KEY is missing in Vercel" });
   }
 
   const { paymentId } = req.body || {};
